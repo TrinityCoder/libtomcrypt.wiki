@@ -1,0 +1,36 @@
+When we are trying to find all functions inside the project which are passed
+non-const pointers but const pointers would be sufficient, we can use Clang to enumerate
+these functions - we do not have to search for them by hand!
+
+# 1) Generate the `compile_commands.json` file
+
+We will use the `clang-tidy` utility, however we need the _compilation database_ first - in other words,
+we need the `compile_commands.json` for all the library's source files.
+
+I have put together some poor _CMakeLists.txt_ file to generate it for us... [CMakeLists.txt](https://gist.github.com/TrinityCoder/5f29145d9ef84c7040fc97d60a90ab02#file-cmakelists-txt).
+
+You can download this file right to the root folder of _libtomcrypt_. Also create a `build/` folder there,
+`cd` into it and run `cmake`:
+
+```sh
+curl https://gist.githubusercontent.com/TrinityCoder/5f29145d9ef84c7040fc97d60a90ab02/raw/00b32a59595e1c621e2a446fcf7a20dad3e5cf47/CMakeLists.txt > CMakeLists.txt
+mkdir build && cd build && cmake ..
+```
+
+# 2) Run the `clang-tidy` command to find functions
+
+When `cmake` finishes (I hope successfully), we got the `compile_commands.json` file. Now, `cd` back
+to the root _libtomcrypt_ directory and run the following command:
+
+```sh
+clang-tidy '-checks=-*,readability-non-const-parameter' \
+            -p=build/ \
+           '-header-filter=.*' \
+           $(find ./src/ -type f -name "*.c" | xargs)
+```
+
+(maybe put this shell command into a `.sh` file first and `chmod +x` to avoid problems with those newlines...)
+
+# 3) Inspect the cases found and run auto-fixer!
+
+_TODO: Write this section_
