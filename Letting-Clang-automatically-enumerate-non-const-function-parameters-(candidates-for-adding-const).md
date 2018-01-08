@@ -32,6 +32,36 @@ clang-tidy '-checks=-*,readability-non-const-parameter' \
 
 (maybe put this shell command into a `.sh` file first and `chmod +x` to avoid problems with those newlines...)
 
-# 3) Inspect the cases found and run auto-fixer!
+# 3) Output of the `clang-tidy` finder
 
-_TODO: Write this section_
+This command will run for at most 30 seconds. When I ran it on the `develop` branch, it reported 27 warnings
+(= __27 cases where function was taking non-const pointer parameter but const would be sufficient__). This is a short excerpt from the output:
+
+```c
+/home/mirek/github/libtomcrypt/src/ciphers/skipjack.c:122:61: warning: pointer parameter 'key' can be pointer to const [readability-non-const-parameter]
+static unsigned ig_func(unsigned w, int *kp, unsigned char *key)
+                                             ~~~~~~~~       ^
+                                             const 
+/home/mirek/github/libtomcrypt/src/ciphers/idea.c:107:82: warning: pointer parameter 'm_key' can be pointer to const [readability-non-const-parameter]
+static int _process_block(const unsigned char *in, unsigned char *out, ushort16 *m_key)
+                                                                       ~~~~~~~~  ^
+                                                                       const 
+/home/mirek/github/libtomcrypt/src/ciphers/camellia.c:196:36: warning: pointer parameter 'in' can be pointer to const [readability-non-const-parameter]
+static void rot_128(unsigned char *in, unsigned count, unsigned char *out)
+                    ~~~~~~~~       ^
+                    const 
+/home/mirek/github/libtomcrypt/src/ciphers/kseed.c:239:41: warning: pointer parameter 'K' can be pointer to const [readability-non-const-parameter]
+static void rounds(ulong32 *P, ulong32 *K)
+                               ~~~~~~~  ^
+                               const 
+/home/mirek/github/libtomcrypt/src/ciphers/twofish/twofish.c:240:80: warning: pointer parameter 'M' can be pointer to const [readability-non-const-parameter]
+static void h_func(const unsigned char *in, unsigned char *out, unsigned char *M, int k, int offset)
+                                                                ~~~~~~~~       ^
+                                                                const 
+```
+# 4) Automatically fixing all found cases
+
+And now comes the best - not only we were able to use `clang-tidy` to look up the functions we were looking for,
+but we can actually order `clang-tidy` to automatically fix all those found cases (= to add the `const` keyword at
+appropriate places). __The only think you have to do for it is to run the `clang-tidy` command again, again with all those switches, but add one more: the `-fix` switch.__ This will instruct `clang-tidy` to immediately fix all the
+cases it finds!
