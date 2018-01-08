@@ -1,3 +1,4 @@
+```cmake
 cmake_minimum_required(VERSION 3.8)
 
 project(libtomcrypt LANGUAGES C VERSION 1.18.0)
@@ -236,3 +237,4 @@ if (DEFINED TFM_DESC)
   pkg_search_module(TOMFAST REQUIRED tomfast)
   target_link_libraries(tomcrypt PRIVATE tomfast)
 endif ()
+```
