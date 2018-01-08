@@ -24,10 +24,15 @@ When `cmake` finishes (I hope successfully), we got the `compile_commands.json` 
 to the root _libtomcrypt_ directory and run the following command:
 
 ```sh
+#!/bin/bash
+
 clang-tidy '-checks=-*,readability-non-const-parameter' \
             -p=build/ \
            '-header-filter=.*' \
            $(find ./src/ -type f -name "*.c" | xargs)
+
+# To order clang-tidy to fix the problems right away, run this
+# exact same command, only add the "-fix" command line switch
 ```
 
 (maybe put this shell command into a `.sh` file first and `chmod +x` to avoid problems with those newlines...)
