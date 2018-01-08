@@ -14,7 +14,7 @@ You can download this file right to the root folder of _libtomcrypt_. Also creat
 
 ```sh
 curl https://gist.githubusercontent.com/TrinityCoder/5f29145d9ef84c7040fc97d60a90ab02/raw/00b32a59595e1c621e2a446fcf7a20dad3e5cf47/CMakeLists.txt > CMakeLists.txt
-mkdir build && cd build && cmake ..
+mkdir build && cd build && cmake -DLTC_DEBUG=1 -DIGNORE_SPEED=1 -DLTC_SMALL=1 -DLTM_DESC=1 -DUSE_LTM=1 ..
 ```
 
 # 2) Run the `clang-tidy` command to find functions
